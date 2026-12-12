@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MobX、React Query 與 API 非同步</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="wrap">
+
+  <div class="topbar"><a href="index.html">← 回索引</a><span class="tag">RN-03 · ⭐ 必考</span></div>
+
+  <header class="hero">
+    <div class="kicker">React Native 面試 · 狀態與資料</div>
+    <h1>Server state 跟<br><em>Client state</em> 分開管</h1>
+    <p class="lede">MobX 管 App 自己的狀態，React Query 管後端來的資料，axios 攔截器統一處理 header 和錯誤。把這三層講清楚，這一區的題目就都答得出來。</p>
+  </header>
+
+  <section>
+    <span class="num">Q1</span>
+    <h2>MobX 的運作原理？</h2>
+    <p>store 的值是 <b>observable</b>。元件用 <code>observer()</code> 包起來後，render 時讀到哪些值，MobX 就記下依賴，之後只有那些值變了才重畫。改值放在 action 或 <code>runInAction()</code> 裡，多個改動會合併成一次更新。</p>
+  </section>
+
+  <section>
+    <span class="num">Q2</span>
+    <h2>什麼放 MobX，什麼放 React Query？</h2>
+    <ul><li><b>React Query</b>：後端資料（價格、餘額、訂單），它幫你處理快取、重試、輪詢、過期</li><li><b>MobX</b>：App 自己的狀態（登入狀態、語言、跨好幾頁的流程資料）</li></ul>
+    <div class="callout info"><span class="ico">💡</span><p>把後端資料塞進 MobX，就得自己處理過期和重新抓取 —— 這正是 React Query 幫你做掉的事。</p></div>
+  </section>
+
+  <section>
+    <span class="num">Q3</span>
+    <h2>MobX 常見的坑？</h2>
+    <ul><li>忘了包 <code>observer()</code> → 值變了畫面不更新</li><li>async 函式 <code>await</code> 之後才改值 → 已經不在 action 裡，要用 <code>runInAction</code></li><li>把 observable 解構後傳下去 → 元件追蹤不到變化</li></ul>
+  </section>
+
+  <section>
+    <span class="num">Q4</span>
+    <h2>API 錯誤怎麼統一處理？</h2>
+    <p>用 axios 攔截器：</p><ul><li><b>request</b>：統一加語言、幣別、裝置資訊、token 的 header</li><li><b>response</b>：依錯誤碼決定行為 —— 跳全域 Dialog、登出、導到維護頁</li><li><b>例外白名單</b>：有些頁面要自己處理錯誤（例如有專屬錯誤畫面的流程），攔截器要跳過</li></ul>
+    <div class="callout tip"><span class="ico">🎯</span><p>重點是講出「統一處理」和「例外」之間的取捨，而不只是「我有寫攔截器」。</p></div>
+  </section>
+
+  <section>
+    <span class="num">Q5</span>
+    <h2>token 過期時，好幾個請求同時在跑怎麼辦？</h2>
+    <p>經典解法是<b>暫停並排隊</b>：第一個請求拿到 401 時暫停後續請求、放進佇列，等換到新 token 或處理完登出，再一起放行或一起取消。</p><pre><code><span class="tok-key">let</span> isPaused = <span class="tok-key">false</span>
+<span class="tok-key">let</span> queue = []
+<span class="tok-key">const</span> <span class="tok-fn">pauseRequests</span> = () =&gt; { isPaused = <span class="tok-key">true</span> }
+<span class="tok-key">const</span> <span class="tok-fn">resumeRequests</span> = () =&gt; {
+  isPaused = <span class="tok-key">false</span>
+  queue.forEach(resume =&gt; resume())
+  queue = []
+}</code></pre>
+    <div class="callout warn"><span class="ico">⚠️</span><p>這題最容易被追問細節：什麼時候 pause、新 token 失敗時佇列怎麼辦。面試前去自己專案看實際呼叫點。</p></div>
+  </section>
+
+  <section>
+    <span class="num">Q6</span>
+    <h2>輪詢跟 App 切到背景怎麼處理？</h2>
+    <p>價格用 <code>refetchInterval</code> 定時抓。監聽 <code>AppState</code>，切到背景時呼叫 <code>focusManager.setFocused(false)</code>，React Query 就停止 refetch，省電也省流量。</p>
+  </section>
+
+  <section class="interview">
+    <span class="num">面試這樣答</span>
+    <h2>30 秒版本</h2>
+    <p class="quote">「我的分工是 <span class="hl">React Query 管 server state</span>、<span class="hl">MobX 管 client state</span>。API 層用 axios 攔截器統一加 header、依錯誤碼處理，有專屬錯誤畫面的流程放白名單。token 過期用 pause + queue，避免同時打好幾次 refresh。」</p>
+  </section>
+
+  <footer>
+    <div>相關筆記</div>
+    <div class="rel">
+      <a href="API-05-API錯誤處理格式.html">API-05 錯誤格式</a>
+      <a href="API-06-JWT與Session認證.html">API-06 JWT/Session</a>
+      <a href="RN-04-金融App資安.html">RN-04 資安</a>
+    </div>
+  </footer>
+
+</div>
+</body>
+</html>

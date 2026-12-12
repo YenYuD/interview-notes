@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>職缺拆解與經驗對應</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="wrap">
+
+  <div class="topbar"><a href="index.html">← 回索引</a><span class="tag">RN-01 · ⭐ 必考</span></div>
+
+  <header class="hero">
+    <div class="kicker">React Native 面試 · 準備方法</div>
+    <h1>先拆<em>職缺</em>，<br>再對你的經驗</h1>
+    <p class="lede">React Native 維運型職缺通常只要三件事：<b>維護現有 App</b>、<b>升級 RN 與 Android targetSDK</b>、<b>跟後端串 API</b>。面試前把每一條要求都對到一個你做過的真實案例，回答就不會空。</p>
+  </header>
+
+  <section>
+    <span class="num">拆職缺</span>
+    <h2>職缺要什麼？</h2>
+    <p>把 JD 拆成「必備」和「加分」兩欄。常見的組合：</p><ul><li>必備：RN 實務經驗、JavaScript / React、MobX 或其他狀態管理、RESTful API 串接、Git、Android targetSDK 升級</li><li>加分：單元測試、金融 App 資安（加密、憑證）、願意讀和重構 legacy code</li></ul>
+  </section>
+
+  <section>
+    <span class="num">對經驗</span>
+    <h2>每一條找一個真實案例</h2>
+    <ul><li><b>RN 升級</b>：你做過或正在做的版本升級，講踩到的坑</li><li><b>targetSDK</b>：Google Play 政策逼升級的那次，講你怎麼評估範圍</li><li><b>狀態管理</b>：專案怎麼分工 server state 和 client state</li><li><b>資安</b>：token 怎麼存、多工畫面遮罩、2FA、依賴套件安全</li><li><b>Legacy</b>：專案裡有多少既有技術債、你怎麼一邊開發一邊不讓它變多</li></ul>
+    <div class="callout tip"><span class="ico">🎯</span><p>沒有對應經驗的那一條就是你的<b>弱點</b>，面試前要先補概念，並準備一句誠實的說法。</p></div>
+  </section>
+
+  <section>
+    <span class="num">寫履歷</span>
+    <h2>升級經驗怎麼寫才有份量</h2>
+    <p>不要只寫「升級了 targetSdk」。改版本號很簡單，難的是證明「只改這些是安全的」。重點放在你的<b>判斷過程</b>：</p><pre><code>主導 Android targetSdk 35→36 升級以符合 Google Play 政策：
+評估 RN 升版必要性、盤點原生套件相容性、驗證 edge-to-edge 行為，
+確認免升 RN 即可達標，於期限前上線，UAT 零退件。</code></pre>
+    <div class="callout warn"><span class="ico">⚠️</span><p>還沒合併的升級寫成「進行中」或「技術調研」，不要寫成已完成。</p></div>
+  </section>
+
+  <section class="interview">
+    <span class="num">面試這樣答</span>
+    <h2>30 秒版本</h2>
+    <p class="quote">「這個職缺的三個重點：<span class="hl">維護</span>、<span class="hl">升級</span>、<span class="hl">串 API</span>，我都有直接經驗。最近一次是 Google Play 要求 targetSdk 36，我先做研究確認不需要升 RN，再在期限前上線。」</p>
+  </section>
+
+  <footer>
+    <div>相關筆記</div>
+    <div class="rel">
+      <a href="RN-02-RN升級與targetSDK.html">RN-02 升級題</a>
+      <a href="RN-05-行為題與反問題.html">RN-05 行為題</a>
+    </div>
+  </footer>
+
+</div>
+</body>
+</html>

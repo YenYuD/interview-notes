@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>行為題與反問題</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="wrap">
+
+  <div class="topbar"><a href="index.html">← 回索引</a><span class="tag">RN-05</span></div>
+
+  <header class="hero">
+    <div class="kicker">React Native 面試 · 行為題</div>
+    <h1>每題一個<em>真實故事</em></h1>
+    <p class="lede">行為題用「狀況 → 你做了什麼 → 結果」回答。職缺寫了「獨立解決問題」和「不排斥 legacy code」，題目大多會往這兩個方向問。</p>
+  </header>
+
+  <section>
+    <span class="num">Q1</span>
+    <h2>講一個獨立解決問題的經驗</h2>
+    <p>用 targetSdk 升級的故事：商店有截止日 → 開研究票、用實驗證明不需要升 RN → 上傳 Play Console 驗證 → 期限前上線、UAT 一次過。同時展現獨立判斷和風險控制。</p>
+  </section>
+
+  <section>
+    <span class="num">Q2</span>
+    <h2>你怎麼面對 legacy code？</h2>
+    <p>專案有上百個既有型別錯誤、還有關閉功能留下的程式碼。做法：<b>不一次全部重構</b>，每次改動確保錯誤總數不增加，碰到的地方順手整理。</p>
+    <div class="callout tip"><span class="ico">🎯</span><p>這比說「我會全部重寫」更讓人放心。</p></div>
+  </section>
+
+  <section>
+    <span class="num">Q3</span>
+    <h2>講一次很難的 bug</h2>
+    <p>重點放在<b>怎麼一步步縮小範圍</b>，不要只講最後答案。</p>
+  </section>
+
+  <section>
+    <span class="num">Q4</span>
+    <h2>你有寫測試嗎？</h2>
+    <p>有就挑一個講你測了什麼、為什麼挑那段。寫得不多就誠實說，再講你會優先測哪種邏輯：<b>金額計算</b>、<b>錯誤碼判斷</b>這類純函式。</p>
+  </section>
+
+  <section>
+    <span class="num">Q5</span>
+    <h2>為什麼想換工作？</h2>
+    <p>往前看，講你想找的是什麼，不要抱怨現在的公司。</p>
+  </section>
+
+  <section>
+    <span class="num">Q6</span>
+    <h2>英文</h2>
+    <p>職缺寫聽說讀寫中等的話，準備一段 <b>1 分鐘英文自我介紹</b>以防萬一。</p>
+  </section>
+
+  <section>
+    <span class="num">反問</span>
+    <h2>可以問面試官的問題（挑 3～4 個）</h2>
+    <ul><li>App 現在的 RN 版本和 targetSdk 是多少？升級有沒有截止時間？</li><li>這是新開的職缺還是補人？團隊有幾個人負責 App？</li><li>測試和 CI 目前做到什麼程度？</li><li>金融業的資安規範或稽核，會怎麼影響開發流程？</li><li>發版流程是什麼？有沒有用 CodePush 之類的熱更新？</li></ul>
+    <div class="callout info"><span class="ico">💡</span><p>第一題最重要：答案會告訴你進去後第一個任務是什麼，也能順勢帶出你的升級經驗。</p></div>
+  </section>
+
+  <section class="interview">
+    <span class="num">面試這樣答</span>
+    <h2>30 秒版本</h2>
+    <p class="quote">「我遇到有截止日的問題，會先用<span class="hl">最小實驗</span>確認範圍，再決定要不要做大改動。面對 legacy code，我的原則是<span class="hl">不讓它變多</span>，碰到的地方順手整理。」</p>
+  </section>
+
+  <footer>
+    <div>相關筆記</div>
+    <div class="rel">
+      <a href="RN-01-職缺拆解與經驗對應.html">RN-01 職缺拆解</a>
+      <a href="RN-02-RN升級與targetSDK.html">RN-02 升級題</a>
+    </div>
+  </footer>
+
+</div>
+</body>
+</html>
