@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RN 建置工具鏈：Metro、Babel、CocoaPods、Xcode、Gradle</title>
+<link rel="stylesheet" href="../../style.css">
+</head>
+<body>
+<div class="wrap">
+
+  <div class="topbar"><a href="../index.html">← 回索引</a><span class="tag">RN-06 · ⭐ 必考</span></div>
+
+  <header class="hero">
+    <div class="kicker">React Native 面試 · 建置與發版</div>
+    <h1>App 是<em>兩塊</em>拼起來的</h1>
+    <p class="lede">一支 RN App = <b>JS 那塊</b>（我們寫的 TS，Metro 打包）＋ <b>原生那塊</b>（iOS 用 Xcode、Android 用 Gradle 編）。搞懂每個工具負責哪一塊，整條鏈就通了。</p>
+  </header>
+
+  <section>
+    <span class="num">Q1</span>
+    <h2>bare 專案跟 Expo 差在哪？</h2>
+    <p>差在<b>原生那塊歸誰管</b>。</p>
+    <ul>
+      <li><b>Expo</b>：原生那塊由 Expo 準備好，原生設定寫在 <code>app.json</code>，打包交給 EAS 雲端。簡單，但要做 Expo 沒提供的原生功能比較麻煩。</li>
+      <li><b>bare</b>：<code>ios/</code>、<code>android/</code> 直接放在 repo，自己維護。可以改 <code>AppDelegate</code>、<code>build.gradle</code>、<code>Podfile</code>，也能用 <code>patch-package</code> 改原生套件。代價是升 RN 要自己處理原生改動。</li>
+    </ul>
+  </section>
+
+  <section>
+    <span class="num">Q2</span>
+    <h2>Metro 是什麼？</h2>
+    <p>把 <code>src/</code> 幾百個 JS/TS 檔合成一個 <b>bundle</b>。原生那塊啟動後，就是去載這個 bundle 來跑。</p>
+    <table>
+      <tr><th></th><th>開發（Debug）</th><th>正式（Release）</th></tr>
+      <tr><td>bundle 在哪</td><td>電腦上的 Metro server（8081），App 透過網路拿</td><td>打包時先產生，塞進 App 裡</td></tr>
+      <tr><td>改 JS 後</td><td>存檔就 Fast Refresh，不用重編原生</td><td>要重新打包</td></tr>
+      <tr><td>沒開 Metro</td><td>紅畫面：找不到 bundle</td><td>不需要 Metro</td></tr>
+    </table>
+    <div class="callout info"><span class="ico">💡</span><p>Metro 就是 RN 的 <b>dev server</b>，跟 Vite、webpack-dev-server 同一個概念。差別在瀏覽器拿 HTML＋JS，RN 只拿一個 bundle，畫面由原生元件畫。</p></div>
+    <div class="callout warn"><span class="ico">⚠️</span><p>Debug 版 App 偵測到 Metro 開著就會<b>優先載 Metro 的 JS</b>。Metro 跑哪個分支，App 就顯示哪個分支。</p></div>
+  </section>
+
+  <section>
+    <span class="num">Q3</span>
+    <h2>Metro 跟 Xcode 差在哪？</h2>
+    <ul>
+      <li><b>Metro</b> 處理 JS 那塊：把 <code>src/</code> 打包成 bundle。</li>
+      <li><b>Xcode</b> 處理原生那塊：把 <code>ios/</code> 和 Pods 編成 App 本體。</li>
+    </ul>
+    <p>開發時兩者是<b>分開的</b>：</p>
+    <div class="flow">
+      <div class="flow-step"><div class="flow-dot">1</div><div class="flow-body"><h4><code>yarn start</code></h4><p>Metro 在電腦上啟動，等 App 來要 JS。</p></div></div>
+      <div class="flow-step"><div class="flow-dot">2</div><div class="flow-body"><h4><code>yarn ios</code></h4><p>Xcode 編出 App 本體（裡面沒有 JS），裝到模擬器並開啟。</p></div></div>
+      <div class="flow-step"><div class="flow-dot good">✓</div><div class="flow-body"><h4>App 跟 Metro 要 bundle</h4><p>畫面出現「Loading from localhost:8081」，拿到後畫面才出來。</p></div></div>
+    </div>
+    <p>為什麼這樣設計：Xcode 編一次要好幾分鐘，Metro 重打包只要幾秒。改 <code>src/</code> 只需要 Metro；改 <code>ios/</code>、裝了含原生碼的套件、跑過 <code>pod install</code>，才要重跑 Xcode。</p>
+  </section>
+
+  <section>
+    <span class="num">Q4</span>
+    <h2>Babel 做了什麼？</h2>
+    <p>把我們寫的程式轉成手機 JS 引擎（Hermes）看得懂的 JS。Metro 打包時每個檔案都先經過 Babel。設定在 <code>babel.config.js</code>：</p>
+    <ol>
+      <li><b>TypeScript → JS</b>：只拿掉型別，<b>不檢查型別</b>。型別錯了照樣能跑，檢查是 <code>tsc</code> 的工作。</li>
+      <li><b>JSX → JS</b>：<code>&lt;View /&gt;</code> 變成函式呼叫。</li>
+      <li><b>路徑別名</b>：<code>module-resolver</code> 把 <code>~</code> 換成 <code>./src</code>。</li>
+      <li><b>替換 Node 模組</b>：<code>crypto</code> → <code>react-native-quick-crypto</code>、<code>buffer</code>、<code>stream</code> 換成 RN 版本。</li>
+      <li><b>Reanimated</b>：worklets plugin 讓動畫函式能在 UI 執行緒跑。</li>
+    </ol>
+    <div class="callout tip"><span class="ico">🎯</span><p>App 跑得起來 ≠ 型別是對的。CI 要另外跑 <code>tsc</code>。</p></div>
+  </section>
+
+  <section>
+    <span class="num">Q5</span>
+    <h2>RN 能用 Node.js 的內建模組嗎？</h2>
+    <p>不能。Hermes 只跑 JS 本身，<code>crypto</code>、<code>buffer</code>、<code>stream</code>、<code>fs</code>、<code>path</code> 都沒有。要用就裝 RN 的替代套件：</p>
+    <ul>
+      <li><b>自己的程式要用</b>：直接 import 替代套件，不需要 Babel。</li>
+      <li><b>第三方套件裡寫了 <code>require('crypto')</code></b>：別人的碼改不了，用 Babel alias 在打包時換掉。ethers.js 這類 crypto 套件就是這種情況。</li>
+    </ul>
+    <p>不是每個都有替代品：<code>child_process</code> 手機上根本沒有；<code>fs</code> 有 <code>react-native-fs</code> 但 API 不同，不能無痛換。</p>
+    <div class="callout warn"><span class="ico">⚠️</span><p>替代套件如果是靠別的套件「順便」裝進來（沒寫在 <code>package.json</code>），哪天上游不再依賴它，alias 目標就消失，打包會報找不到模組。</p></div>
+  </section>
+
+  <section>
+    <span class="num">Q6</span>
+    <h2>Gradle 是什麼？</h2>
+    <p>Android 的建置工具，把 <code>android/</code> 編譯、打包成 APK / AAB。它一個工具做了三件事：</p>
+    <ol>
+      <li>下載 Android 原生套件（像 npm，但管 Android 的）</li>
+      <li>編譯 Java / Kotlin</li>
+      <li>把編譯結果、圖片、JS bundle 包起來</li>
+    </ol>
+    <p>設定在 <code>android/build.gradle</code>、<code>android/app/build.gradle</code>（minSdk、版本號都在這）。<code>yarn android</code> 背後就是在叫 Gradle。</p>
+  </section>
+
+  <section>
+    <span class="num">Q7</span>
+    <h2>CocoaPods 是什麼？<code>Podfile</code> 哪來的？</h2>
+    <p><b>iOS 原生套件的管理工具。</b>npm/yarn 管 JS 套件，CocoaPods 管 Objective-C/Swift 套件。</p>
+    <div class="flow">
+      <div class="flow-step"><div class="flow-dot">1</div><div class="flow-body"><h4><code>yarn install</code></h4><p>套件下載到 <code>node_modules/</code>，有些裡面帶 iOS 原生碼。</p></div></div>
+      <div class="flow-step"><div class="flow-dot">2</div><div class="flow-body"><h4><code>cd ios &amp;&amp; pod install</code></h4><p>讀 <code>ios/Podfile</code>，找出要的原生碼，放進 <code>ios/Pods/</code>，接到 <code>.xcworkspace</code>。</p></div></div>
+      <div class="flow-step"><div class="flow-dot good">✓</div><div class="flow-body"><h4>寫入 <code>Podfile.lock</code></h4><p>記下每個套件的確切版本，跟 <code>yarn.lock</code> 同一個作用。</p></div></div>
+    </div>
+    <p><code>Podfile</code> 是建專案時 RN 範本產生的，之後團隊手動改、進版控。原生套件進來有兩種方式：</p>
+    <ul>
+      <li><b>自動</b>：<code>use_native_modules!</code> 掃 <code>node_modules/</code>，RN 套件不用改 Podfile。</li>
+      <li><b>手動</b>：不是 npm 套件的純原生 SDK，要自己寫 <code>pod 'XxxSDK'</code>；私有來源要加 <code>source</code>。</li>
+    </ul>
+    <div class="callout info"><span class="ico">💡</span><p><code>pod install</code> <b>不是打包</b>，是幫 Xcode 準備材料。新增或升級含原生碼的套件後沒跑它，iOS 會編不過或執行時找不到 native module。</p></div>
+  </section>
+
+  <section>
+    <span class="num">Q8</span>
+    <h2>pod 要指定版本嗎？升級後跟 lock 對不上怎麼辦？</h2>
+    <p>不一定要。<b><code>Podfile.lock</code> 會把第一次裝的版本記住、鎖住</b>，之後誰跑 <code>pod install</code> 都裝同一版。只有兩種情況會改掉它：跑 <code>pod update</code>，或改了 Podfile。</p>
+    <ul>
+      <li><code>pod 'Xxx', '~&gt; 5.1.0'</code>：只接受 5.1.x。</li>
+      <li>沒寫版本：完全靠 lock 鎖住。</li>
+    </ul>
+    <p>升級時不會一直對不上，<b>升完再跑一次 <code>pod install</code></b>，lock 會自動更新，然後一起 commit：</p>
+    <ol>
+      <li><b>RN 的 npm 套件</b>：yarn 升級 → <code>pod install</code></li>
+      <li><b>純原生套件</b>：<code>pod update XxxSDK</code>（一定要接名稱，不接會全部一起升）</li>
+    </ol>
+    <div class="callout tip"><span class="ico">🎯</span><p>建議：升級容易壞 API 的套件寫版本，其他靠 lock。前提是 <code>Podfile.lock</code> 進版控、不隨手 <code>pod update</code>。</p></div>
+  </section>
+
+  <section>
+    <span class="num">Q9</span>
+    <h2>Xcode 是跑什麼用的？</h2>
+    <p>Apple 的開發工具，把 <code>ios/</code> 編成 iPhone 能裝的 App。角色等於 Android 的 Gradle。</p>
+    <ol>
+      <li><b>編譯</b>原生碼和 Pods</li>
+      <li><b>打包</b>編譯結果、圖片、JS bundle</li>
+      <li><b>簽章</b></li>
+      <li><b>Archive 上傳</b> TestFlight / App Store</li>
+      <li>附帶 <b>iOS 模擬器</b></li>
+    </ol>
+    <ul>
+      <li>不同環境（Dev / Stg / Prod）用 <b>scheme</b> 切換：<code>react-native run-ios --scheme 'AppDev'</code>。</li>
+      <li>要開 <code>.xcworkspace</code>，不要開 <code>.xcodeproj</code>。只有 workspace 會帶上 Pods。</li>
+    </ul>
+  </section>
+
+  <section>
+    <span class="num">Q10</span>
+    <h2>CocoaPods、Xcode、Metro 三者的關係？</h2>
+    <div class="flow">
+      <div class="flow-step"><div class="flow-dot">1</div><div class="flow-body"><h4><code>yarn install</code></h4><p>下載 JS 套件（有些帶原生碼）。</p></div></div>
+      <div class="flow-step"><div class="flow-dot">2</div><div class="flow-body"><h4><code>pod install</code>（CocoaPods）</h4><p>把原生碼放進 <code>Pods/</code> 接上 workspace。只準備、不編譯。</p></div></div>
+      <div class="flow-step"><div class="flow-dot">3</div><div class="flow-body"><h4>Xcode 編譯</h4><p><code>ios/</code> + <code>Pods/</code> → App 本體。</p></div></div>
+      <div class="flow-step"><div class="flow-dot good">✓</div><div class="flow-body"><h4>Metro 打包 JS</h4><p>Debug：獨立跑，App 透過網路拿。Release：Xcode 的「Bundle React Native code and images」phase 自己呼叫 Metro，把 bundle 放進 App，CI 上不用另外開 Metro。</p></div></div>
+    </div>
+  </section>
+
+  <section>
+    <span class="num">Q11</span>
+    <h2>CI/CD 是怎麼發版的？</h2>
+    <p>推一個 tag（例如 <code>v6.4.0-7</code>）觸發：</p>
+    <ol>
+      <li><b>測試</b>：lint、test</li>
+      <li><b>編 iOS</b>（macOS runner）：指定 Xcode 版本 → 用 tag 設版本號、CI 產 build number → <code>yarn ci</code> → 寫 <code>.env.*</code> → <code>pod install</code> → Xcode Release 編譯＋簽章 → <code>.ipa</code></li>
+      <li><b>編 Android</b>：同樣寫 env → 還原 keystore → Gradle 產 AAB / APK</li>
+      <li><b>發布</b>：上傳 TestFlight、Google Play internal 軌、GitHub Release、通知 Slack</li>
+    </ol>
+    <p><b>為什麼 Xcode 版本要寫死？</b>用 <code>latest</code> 的話，runner 哪天更新 Xcode，build 會突然壞。寫死才可重現。升級通常跟著兩件事：Apple 上架要求的最低 SDK、新版 RN 要求的最低 Xcode。改版本前先確認 runner image 有裝那一版。</p>
+    <div class="callout warn"><span class="ico">⚠️</span><p>本機 Xcode 版本跟 CI 不同時，「本機過、CI 不過」先懷疑版本差異。</p></div>
+  </section>
+
+  <section>
+    <span class="num">Q12</span>
+    <h2>env 檔不進版控，那打包時怎麼來？</h2>
+    <ol>
+      <li><code>.env.development / staging / production</code> 放在 <code>.gitignore</code>，因為裡面有 token、第三方 ID。</li>
+      <li>CI 在 build <b>之前</b>現場產生：一般設定讀 GitHub <code>vars</code>，敏感值讀 <code>secrets</code>。</li>
+      <li><code>react-native-config</code> 在<b>編譯時</b>把值寫進 App，裝到手機後不會再讀 env 檔。</li>
+    </ol>
+    <div class="callout tip"><span class="ico">🎯</span><p>所以 env 改了要<b>重跑 Xcode / Gradle</b>，只重開 Metro 沒用。</p></div>
+  </section>
+
+  <section>
+    <span class="num">Q13</span>
+    <h2>.ipa、.apk、.aab 差在哪？</h2>
+    <table>
+      <tr><th>檔案</th><th>平台</th><th>用途</th></tr>
+      <tr><td><code>.ipa</code></td><td>iOS</td><td>安裝檔（其實是 zip：App 本體＋bundle＋簽章）。不能隨便傳給人裝，要走 TestFlight / App Store。</td></tr>
+      <tr><td><code>.apk</code></td><td>Android</td><td>可以直接傳給人安裝，適合 Dev / Stg 測試。</td></tr>
+      <tr><td><code>.aab</code></td><td>Android</td><td>Google Play 上架<b>規定</b>格式，Play 再依裝置切出 APK。</td></tr>
+    </table>
+    <p>Android 流程比較短，是因為 Gradle 一個工具做完 iOS 要 CocoaPods＋Xcode 兩個工具做的事，所以沒有 <code>pod install</code>。上傳到 Play 的 internal 軌也還不是公開上架，要再到 Play Console 推進。</p>
+  </section>
+
+  <section>
+    <span class="num">Q14</span>
+    <h2>簽章是什麼？什麼時候產生？</h2>
+    <p>用私鑰在 App 上蓋數位簽名。手機安裝前驗證：<b>是誰發的</b>、<b>有沒有被改過</b>。</p>
+    <ul>
+      <li><b>Android</b>：自己產 keystore。更新必須用<b>同一把</b>簽，才能覆蓋安裝。走 Play App Signing 時，我們簽的是 upload key，Google 再用它保管的正式鑰匙重簽，所以 upload key 遺失可申請重設。</li>
+      <li><b>iOS</b>：鑰匙由 Apple 核發，要<b>憑證（p12）</b>＋<b>provisioning profile</b>（寫明能簽哪個 App、裝哪些裝置）。</li>
+    </ul>
+    <table>
+      <tr><th></th><th>什麼時候產生</th></tr>
+      <tr><td>鑰匙</td><td>很久以前做一次（<code>keytool</code> / Apple Developer 網站），轉 base64 存進 CI secrets，每次 build 還原</td></tr>
+      <tr><td>簽名</td><td>每次打包都重新產生：編譯完、輸出 <code>.ipa</code> / <code>.aab</code> 之前（Android 由 <code>signingConfig</code> 設定）</td></tr>
+    </table>
+    <div class="callout info"><span class="ico">💡</span><p>私鑰<b>不會</b>被包進 App。檔案裡只有簽名結果和公開憑證，手機靠這些就能驗證。</p></div>
+  </section>
+
+  <section>
+    <span class="num">Q15</span>
+    <h2>Hygen 是什麼？</h2>
+    <p>用範本產生程式碼檔案的工具，目的是<b>少打重複的骨架</b>、讓每個人產出的結構一致。</p>
+    <p>例如每個新頁面都要「資料夾＋頁面元件（包好 <code>observer</code>）＋MobX store（<code>makeAutoObservable</code>）＋index」，差別只在名稱。跑 <code>yarn generate:page</code> 輸入名稱就幫你建好。</p>
+    <ul>
+      <li>範本在 <code>_templates/</code>，<code>.ejs.t</code> 開頭的 <code>to:</code> 是輸出路徑，<code>&lt;%= %&gt;</code> 換成輸入的名稱。</li>
+      <li>只產檔案，<b>不會註冊路由</b>。</li>
+      <li>範本久沒更新時，先跟現有頁面比對寫法。</li>
+    </ul>
+  </section>
+
+  <section class="interview">
+    <span class="num">面試這樣答</span>
+    <h2>30 秒版本</h2>
+    <p class="quote">「RN App 分 <span class="hl">JS 和原生兩塊</span>。JS 由 Metro 打包、Babel 轉譯；原生那塊 iOS 先用 CocoaPods 裝套件、再用 Xcode 編譯簽章出 ipa，Android 由 Gradle 一手包辦出 AAB。開發時 Metro 當 dev server，改 JS 不用重編原生；Release 時 Xcode／Gradle 會呼叫 Metro 把 bundle 包進去。CI 用 tag 觸發，env 和簽章鑰匙都從 secrets 現場還原，<span class="hl">Xcode 版本寫死</span>確保可重現。」</p>
+  </section>
+
+  <footer>
+    <div>相關筆記</div>
+    <div class="rel">
+      <a href="02-RN%E5%8D%87%E7%B4%9A%E8%88%87targetSDK.html">RN-02 升級題</a>
+      <a href="04-%E9%87%91%E8%9E%8DApp%E8%B3%87%E5%AE%89.html">RN-04 金融 App 資安</a>
+    </div>
+  </footer>
+
+</div>
+</body>
+</html>

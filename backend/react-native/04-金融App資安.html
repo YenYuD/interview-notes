@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>金融 App 資安</title>
+<link rel="stylesheet" href="../../style.css">
+</head>
+<body>
+<div class="wrap">
+
+  <div class="topbar"><a href="../index.html">← 回索引</a><span class="tag">RN-04 · ⭐ 必考</span></div>
+
+  <header class="hero">
+    <div class="kicker">React Native 面試 · 資安</div>
+    <h1>金融 App 的資安<br>是<em>一層一層</em>疊的</h1>
+    <p class="lede">儲存、畫面、連線、帳號、依賴套件，每一層各擋一種風險。回答時記得分清楚哪些是<b>你做的</b>、哪些是<b>團隊做的、你懂原理</b>。</p>
+  </header>
+
+  <section>
+    <span class="num">Q1</span>
+    <h2>token 這類敏感資料怎麼存？</h2>
+    <p>不能放 AsyncStorage（明文）。用加密儲存，底層是 <b>iOS Keychain</b> / <b>Android Keystore</b>。</p>
+    <div class="callout info"><span class="ico">💡</span><p>加分細節：iOS 的 Keychain 在 App 刪掉後<b>資料還在</b>。所以可以在第一次啟動時清空 Keychain，避免重裝後讀到上一位使用者的資料。</p></div>
+  </section>
+
+  <section>
+    <span class="num">Q2</span>
+    <h2>切到背景時，多工畫面露出餘額怎麼辦？</h2>
+    <p>Android：Activity 失去焦點時加 <code>FLAG_SECURE</code>，拿回焦點時移除 —— 多工快照被遮住，平常又能截圖。iOS：進背景時蓋一層遮罩 view。</p>
+  </section>
+
+  <section>
+    <span class="num">Q3</span>
+    <h2>憑證處理／SSL pinning？</h2>
+    <p><b>SSL pinning</b>：App 只信任特定憑證或公鑰，防中間人攻擊。代價是憑證輪替時要同步發版，所以通常 <b>pin 公鑰</b>而不是整張憑證，並放一把<b>備用 key</b>。RN 可用 <code>react-native-ssl-public-key-pinning</code> 這類套件。</p>
+    <div class="callout warn"><span class="ico">⚠️</span><p>沒實作過就誠實說「了解原理與做法，沒有實際導入過」，不要硬掰。</p></div>
+  </section>
+
+  <section>
+    <span class="num">Q4</span>
+    <h2>怎麼防止帳號被盜？</h2>
+    <ul><li>登入 2FA（簡訊 OTP），錯太多次觸發限流鎖定</li><li>生物辨識登入</li><li>一段時間沒操作自動登出</li></ul>
+  </section>
+
+  <section>
+    <span class="num">Q5</span>
+    <h2>供應鏈／依賴套件安全？</h2>
+    <p>好故事：2026 年 3 月 axios 遭供應鏈攻擊（特定版本被植入遠控木馬）。應對方式：確認當下版本安全、之後<b>精確鎖版</b>不加 <code>^</code>、升級前重做查核。CI 加 Semgrep、Snyk 掃描。</p>
+  </section>
+
+  <section>
+    <span class="num">Q6</span>
+    <h2>Release 版怎麼避免洩漏資訊？</h2>
+    <ul><li>開發環境關閉錯誤回報（Sentry）</li><li>network logger 只在內部環境開</li><li>console 不留敏感資料</li></ul>
+  </section>
+
+  <section class="interview">
+    <span class="num">面試這樣答</span>
+    <h2>30 秒版本</h2>
+    <p class="quote">「token 我放 <span class="hl">Keychain / Keystore</span>，不放 AsyncStorage；多工畫面用 <span class="hl">FLAG_SECURE</span> 遮罩；帳號有 2FA、限流和自動登出。依賴套件我們遇過 axios 供應鏈攻擊，之後改成<span class="hl">精確鎖版</span>加 CI 掃描。SSL pinning 我了解要 pin 公鑰並準備備用 key。」</p>
+  </section>
+
+  <footer>
+    <div>相關筆記</div>
+    <div class="rel">
+      <a href="../security/01-%E5%B8%B8%E8%A6%8BWeb%E5%A8%81%E8%84%85%E8%88%87%E9%98%B2%E7%A6%A6.html">資安-01 Web威脅</a>
+      <a href="../network/04-TLS%E8%88%87HTTPS%E6%8F%A1%E6%89%8B.html">網路-04 TLS</a>
+      <a href="05-%E8%A1%8C%E7%82%BA%E9%A1%8C%E8%88%87%E5%8F%8D%E5%95%8F%E9%A1%8C.html">RN-05 行為題</a>
+    </div>
+  </footer>
+
+</div>
+</body>
+</html>

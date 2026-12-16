@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>forwardRef</title>
+<link rel="stylesheet" href="../../style.css">
+</head>
+<body>
+<div class="wrap">
+
+  <div class="topbar">
+    <a href="../index.html">← 回索引</a>
+    <span class="tag">React</span>
+  </div>
+
+  <header class="hero">
+    <div class="kicker">REACT HOOKS</div>
+    <h1><code>forwardRef</code>：讓父組件的 ref 能<em>穿透</em>自訂組件，直達 DOM</h1>
+    <p class="lede">預設情況下，父組件無法用 ref 直接存取子函式組件內部的 DOM。<b>forwardRef</b> 讓自訂組件把父層傳來的 ref「轉送」給內部的 DOM 元素或類別組件實例。</p>
+  </header>
+
+  <section>
+    <span class="num">為什麼需要它</span>
+    <h2>問題：ref 傳進功能組件會消失</h2>
+    <pre><code><span class="tok-com">// 沒有 forwardRef 時，這樣寫 ref 是 null</span>
+<span class="tok-key">function</span> <span class="tok-fn">MyInput</span>(props) {
+  <span class="tok-key">return</span> &lt;input {...props} /&gt;;
+}
+
+<span class="tok-key">const</span> ref = <span class="tok-fn">useRef</span>();
+&lt;MyInput ref={ref} /&gt;  <span class="tok-com">// ⚠️ ref.current 是 null！</span>
+
+<span class="tok-com">// 用 forwardRef 包裝後，ref 轉發到 input</span>
+<span class="tok-key">const</span> MyInput = <span class="tok-fn">forwardRef</span>((props, ref) =&gt;
+  &lt;input ref={ref} {...props} /&gt;
+);
+<span class="tok-com">// 現在 ref.current 指向真正的 &lt;input&gt; DOM 元素</span></code></pre>
+  </section>
+
+  <section>
+    <span class="num">完整範例</span>
+    <h2>父組件點按鈕、聚焦子組件的 input</h2>
+    <pre><code><span class="tok-key">const</span> FancyInput = <span class="tok-fn">forwardRef</span>((props, ref) =&gt; (
+  &lt;input className=<span class="tok-str">"fancy"</span> ref={ref} {...props} /&gt;
+));
+
+<span class="tok-key">function</span> <span class="tok-fn">Form</span>() {
+  <span class="tok-key">const</span> inputRef = <span class="tok-fn">useRef</span>();
+
+  <span class="tok-key">return</span> (
+    &lt;&gt;
+      &lt;FancyInput ref={inputRef} placeholder=<span class="tok-str">"輸入..."</span> /&gt;
+      &lt;button onClick={() =&gt; inputRef.current?.<span class="tok-fn">focus</span>()}&gt;
+        聚焦
+      &lt;/button&gt;
+    &lt;/&gt;
+  );
+}</code></pre>
+    <div class="callout info"><span class="ico">ℹ️</span><p>React 19 起，<code>ref</code> 可以作為普通 prop 傳遞，不再需要 <code>forwardRef</code> 包裹。但了解 <code>forwardRef</code> 仍是面試必備，因為大量現有程式碼仍在使用。</p></div>
+  </section>
+
+  <section>
+    <span class="num">延伸追問</span>
+    <h2>面試官可能再追</h2>
+    <div class="followup">
+      <details><summary>forwardRef 可以搭配 useImperativeHandle 嗎？</summary><p>可以，而且這是進階用法：<code>useImperativeHandle</code> 讓你自定義 ref 暴露的 API（而非整個 DOM），例如只暴露 <code>focus()</code> 和 <code>reset()</code> 兩個方法，隱藏其餘 DOM 屬性。</p></details>
+      <details><summary>類別組件需要 forwardRef 嗎？</summary><p>不需要，類別組件本身就可以直接接收 ref，<code>ref.current</code> 指向組件實例。<code>forwardRef</code> 只是為了功能組件。</p></details>
+    </div>
+  </section>
+
+  <section class="interview">
+    <span class="num">面試這樣答</span>
+    <h2>30 秒版本</h2>
+    <p class="quote">「<code>forwardRef</code> 讓功能組件能把父層傳來的 ref<span class="hl">轉發給內部的 DOM 元素</span>。預設情況下，ref 傳入功能組件會是 null，因為函式沒有實例。用 <code>forwardRef</code> 包裹後，組件接收第二個參數 <code>ref</code>，再把它附到目標元素。常見用途是設計可複用的 Input、Modal 等組件，讓呼叫者能直接操作 DOM（如聚焦、捲動）。」</p>
+  </section>
+
+  <footer>
+    <div>相關筆記</div>
+    <div class="rel">
+      <a href="React-%E4%B8%AD%E7%9A%84-useRef-hook-%E6%98%AF%E4%BB%80%E9%BA%BC-%E4%BB%80%E9%BA%BC%E6%99%82%E5%80%99%E6%87%89%E8%A9%B2%E4%BD%BF%E7%94%A8%E5%AE%83.html">useRef hook</a>
+      <a href="%E5%9C%A8-React-%E4%B8%AD%E4%BD%BF%E7%94%A8-Hooks-%E6%9C%89%E4%BB%80%E9%BA%BC%E5%84%AA%E9%BB%9E.html">Hooks 的優點</a>
+      <a href="%E5%8F%97%E6%8E%A7-controlled-%E8%88%87%E9%9D%9E%E5%8F%97%E6%8E%A7-uncontrolled-React-%E7%B5%84%E4%BB%B6%E6%9C%89%E4%BB%80%E9%BA%BC%E5%8D%80%E5%88%A5.html">受控 vs 非受控組件</a>
+    </div>
+  </footer>
+
+</div>
+</body>
+</html>
